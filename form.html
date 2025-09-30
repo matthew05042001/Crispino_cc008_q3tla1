@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;}
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type="text"],[type="tel"], input[type="email"], input[type="number"], input[type="date"], input[type="file"], input[type="password"], textarea, select {
+            width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;
+        }
+        input[type="radio"] { width: auto; margin-right: 10px; }
+        fieldset { border: 1px solid #ccc; padding: 10px; margin-top: 10px; }
+        legend { font-weight: bold; padding: 0 10px; }
+        .name-group { display: inline-block; width: 32%; margin-right: 1%; }
+        .name-group input { width: 100%; }
+        button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #45a049; }
+        #photoPreview { display: none; margin-top: 10px; border: 1px solid #ddd; padding: 5px; text-align: center; }
+        #photoPreview img { max-width: 150px; max-height: 150px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>User Registration</h1>
+    <form action="output.html" method="GET" id="registrationForm">
+
+        <fieldset>
+            <legend>Full Name</legend>
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" required maxlength="64">
+            <label for="middleName">Middle Name</label>
+            <input type="text" id="middleName" name="middleName" maxlength="64">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required maxlength="64">
+        </fieldset>
+
+        <label for="photo">Photo</label>
+        <input type="file" id="photo" name="photo" accept="image/*" required>
+        <div id="photoPreview" style="display: none;">
+            <p>Preview:</p>
+            <img id="imagePreview" src="#" alt="Photo Preview">
+        </div>
+
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" name="dob" required>
+        <label for="birthLocation">Birth location</label>
+        <input type="text" id="birthLocation" name="birthLocation" required maxlength="64">
+
+        <fieldset>
+            <legend>Sex/Gender</legend>
+            <input type="radio" id="male" name="gender" value="Male" required>
+            <label for="male">Male</label>
+            <input type="radio" id="female" name="gender" value="Female">
+            <label for="female">Female</label>
+        </fieldset>
+
+        <label for="civilStatus">Civil Status</label>
+        <select id="civilStatus" name="civilStatus" required>
+            <option value="" disabled selected>Select Status</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Divorced">Divorced</option>
+        </select>
+
+        <label for="nationality">Nationality</label>
+        <input type="text" id="nationality" name="nationality" required maxlength="64">
+
+        <label for="religion">Religion</label>
+        <input type="text" id="religion" name="religion" required maxlength="64">
+
+         <label for="contactNumber">Contact Number (Max 20 digits)</label>
+         <input type="tel" id="contactNumber" name="contactNumber" required maxlength="20">
+  
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="homeAddress">Home Address</label>
+        <textarea id="homeAddress" name="homeAddress" rows="4" required></textarea>
+
+        <fieldset>
+            <legend>Emergency Contact</legend>
+            <label for="ecName">Name</label>
+            <input type="text" id="ecName" name="ecName" required maxlength="64">
+
+            <label for="ecRelationship">Relationship</label>
+            <input type="text" id="ecRelationship" name="ecRelationship" required maxlength="64">
+
+            <label for="ecContactNumber">Contact Number (Max 20 digits)</label>
+            <input type="tel" id="ecContactNumber" name="ecContactNumber" required maxlength="20">
+        </fieldset>
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required maxlength="64">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required maxlength="64">
+
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" required maxlength="64">
+
+        <button type="submit" onclick="myFunction()" >Submit Registration</button>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('registrationForm');
+            const photoInput = document.getElementById('photo');
+            const imagePreview = document.getElementById('imagePreview');
+            const photoPreviewDiv = document.getElementById('photoPreview');
+            let photoDataURL = ''; // Variable to hold the Base64 data
+
+            // 1. Convert selected file to Base64 (Data URL) and display preview
+            photoInput.addEventListener('change', function() {
+                const file = photoInput.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        photoDataURL = e.target.result; // Store data globally
+                        imagePreview.src = photoDataURL;
+                        photoPreviewDiv.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    photoDataURL = '';
+                    photoPreviewDiv.style.display = 'none';
+                }
+            });
+
+            // 2. Handle form submission (validation and Local Storage)
+            form.addEventListener('submit', function(event) {
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match. Please try again.');
+                    event.preventDefault(); // Stop form submission
+                    return;
+                }
+                
+                // IMPORTANT: Store the large Base64 string in Local Storage BEFORE navigating.
+                if (photoDataURL) {
+                    localStorage.setItem('submittedPhoto', photoDataURL);
+                } else {
+                    localStorage.removeItem('submittedPhoto');
+                }
+                
+                // Continue with the standard form submission (GET method) for the small text fields.
+            });
+        });
+
+        function myFunction() {
+    if (confirm("Are you sure?")) {
+        alert("Action confirmed!"); // This alert will show if the user clicks "OK"
+    } else {
+        event.preventDefault(); // Stop form submission
+        return;
+    }
+
+}
+
+
+    </script>
+</body>
+</html>

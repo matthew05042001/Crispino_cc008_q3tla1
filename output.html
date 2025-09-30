@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Registration Output</title>
+<style>
+  body {font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;}
+  img {max-width: 150px; max-height: 150px; border-radius: 8px; display: block; margin-bottom: 20px;}
+  table {width: 100%; border-collapse: collapse;}
+  th, td {text-align: left; padding: 8px; border-bottom: 1px solid #ddd;}
+  th {width: 35%;}
+</style>
+</head>
+<body>
+  <h1>Submitted Registration Details</h1>
+
+  <div id="photoDisplay" style="display:none;">
+    <h2>Uploaded Photo</h2>
+    <img id="uploadedPhoto" src="" alt="Uploaded Photo" />
+  </div>
+
+  <table id="detailsTable"></table>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Display photo stored in localStorage
+    const photoData = localStorage.getItem('submittedPhoto');
+    if (photoData) {
+      const photoDisplay = document.getElementById('photoDisplay');
+      const uploadedPhoto = document.getElementById('uploadedPhoto');
+      uploadedPhoto.src = photoData;
+      photoDisplay.style.display = 'block';
+    }
+
+    // Parse URL parameters for other registration details
+    const params = new URLSearchParams(window.location.search);
+    const detailsTable = document.getElementById('detailsTable');
+
+    // Keys to display with labels
+    const fields = {
+      firstName: 'First Name',
+      middleName: 'Middle Name',
+      lastName: 'Last Name',
+      dob: 'Date of Birth',
+      birthLocation: 'Birth Location',
+      gender: 'Sex/Gender',
+      civilStatus: 'Civil Status',
+      nationality: 'Nationality',
+      religion: 'Religion',
+      contactNumber: 'Contact Number',
+      email: 'Email Address',
+      homeAddress: 'Home Address',
+      ecName: 'Emergency Contact Name',
+      ecRelationship: 'Emergency Contact Relationship',
+      ecContactNumber: 'Emergency Contact Number',
+      username: 'Username'
+    };
+
+    // Function to add row
+    function addRow(label, value) {
+      const row = detailsTable.insertRow();
+      const cellLabel = row.insertCell(0);
+      const cellValue = row.insertCell(1);
+      cellLabel.textContent = label;
+      cellValue.textContent = value;
+    }
+
+    // Insert full name row first
+    const fullName = `${params.get('firstName') || ''} ${params.get('middleName') || ''} ${params.get('lastName') || ''}`.trim();
+    if (fullName) {
+      addRow('Full Name (Combined)', fullName);
+    }
+
+    // Loop through other fields
+    for (const key in fields) {
+      if (fields.hasOwnProperty(key)) {
+        const value = params.get(key);
+        if (value) {
+          addRow(fields[key], value);
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
